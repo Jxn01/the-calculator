@@ -35,4 +35,6 @@ jobs:
           echo "$RUNNER_TEMP/binaryen-$BINARYEN/bin" >> "$GITHUB_PATH"
           rustup toolchain install
       - name: The gate
+        env:
+          WAIT: 60000  # milliseconds that something may take to be seen in the browser, on four cores with everything at once
         run: tools/gate.sh

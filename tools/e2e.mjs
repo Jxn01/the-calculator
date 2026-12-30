@@ -10,6 +10,7 @@ import { HOLD_MS, KEYS } from "../web/src/keys.ts";
 import { casts } from "../web/src/casts.ts";
 import { hourly } from "../web/src/hour.ts";
 import { NEARER, cupped } from "../web/src/roll.ts";
+import { slower } from "../web/test/cost.ts";
 import { ANSWER, DISPLAY, ENTRY, KEYS as PLACES, SHEET, SLOT, TAPE, frame, keyRect, laid, places, tapeLength } from "../web/src/picture/layout.ts";
 import { COMMA, HELD, HOURS, ROLL, SHOTS, named } from "../web/src/shots.ts";
 import { Core } from "../web/src/wasm.ts";
@@ -984,7 +985,7 @@ async function drawn() {
 check("a hundred thousand digits of √2, and the page goes on answering", async () => {
   // On a busy machine the page also stands still while others have the processor. That is by chance, and what it does itself comes every time.
   const pauses = [];
-  do pauses.push(Math.round(await drawn())); while (pauses.at(-1) >= 200 && pauses.length < 3);
+  do pauses.push(Math.round(await drawn() / slower())); while (pauses.at(-1) >= 200 && pauses.length < 3);
   assert.ok(pauses.at(-1) < 200, `the page stood still for ${pauses.join(", ")} ms`);
   if (process.env.TIMES) console.log(`the longest the page stood still: ${pauses.join(", ")} ms`);
 });

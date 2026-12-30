@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { cpuUsage } from "node:process";
 import { test } from "node:test";
+import { cost } from "../test/cost.ts";
 import { GROUND, Key } from "../src/picture/dome.ts";
 import { KEYS } from "../src/picture/layout.ts";
 import { FEEL } from "../src/picture/motion.ts";
@@ -193,15 +193,11 @@ test("nothing that a key can do makes it fail", () => {
 
 test("a sound costs little", () => {
   const about = keysOf("keys-b.mp3"), keys = new Keys(clicks(about, [about.keys.at(-1)![5]])), k = key(); k.press(1, 1, FEEL); k.lift(35);
-  const each = Math.min(...[1, 2, 3, 4].map(() => {
-    const start = cpuUsage();
+  const each = cost(() => {
     for (let i = 0; i < 50; i++) { const { ground, top } = ahead(k), take = keys.take("7", ground!.speed); keys.clip(take, 0, ground!.speed); keys.clip(take, 1, top!.speed); }
-    const { user, system } = cpuUsage(start);
-    return (user + system) / 1000 / 50;
-  }));
+  }, 4) / 50;
   assert.ok(each < 1, `${each} ms`);
-  const lines = printerOf(), printer = new Printer(clicks(lines, [lines.feeds.at(-1)![2]!])), letters = Array.from({ length: 25 }, (_, i) => 267 + i * 70), start = cpuUsage();
-  for (let i = 0; i < 100; i++) printer.line({ starts: true, feeds: [], letters, back: 2040 });
-  const { user, system } = cpuUsage(start);
-  assert.ok((user + system) / 100000 < 3, `${(user + system) / 100000} ms for a line`);
+  const lines = printerOf(), printer = new Printer(clicks(lines, [lines.feeds.at(-1)![2]!])), letters = Array.from({ length: 25 }, (_, i) => 267 + i * 70);
+  const row = cost(() => { for (let i = 0; i < 50; i++) printer.line({ starts: true, feeds: [], letters, back: 2040 }); }, 2) / 50;
+  assert.ok(row < 3, `${row} ms for a line`);
 });

@@ -17,9 +17,9 @@ test("no source file turns text into markup, since links hold anything", () => {
   for (const [name, text] of all) assert.equal(MARKUP.exec(text)?.[0], undefined, name);
 });
 
-test("no test looks at the clock on the wall, since other programs may be running: cpuUsage() counts only its own work", () => {
-  const WALL = new RegExp(["performance", "Date"].map((clock) => `\\b${clock}\\.now\\b`).join("|"));
-  assert.ok(WALL.test(["const from = performance", "now();"].join(".")));
+test("no test looks at a clock, since this computer may be slow or busy: cost() says what work costs all the same", () => {
+  const WALL = new RegExp([...["performance", "Date"].map((clock) => `\\b${clock}\\.now\\b`), ["cpu", "Usage"].join("")].join("|"));
+  assert.ok(WALL.test(["const from = performance", "now();"].join(".")) && WALL.test(["const from = cpu", "Usage();"].join("")));
   const tests = [...sources("./", ".test.ts"), ...sources("../look/", ".test.ts")];
   assert.ok(tests.length >= 12);
   for (const [name, text] of tests) assert.equal(WALL.exec(text)?.[0], undefined, name);

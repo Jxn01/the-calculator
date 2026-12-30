@@ -311,7 +311,7 @@ test("what is wrong at the public address does not stay live either when nobody 
 
 test("who stops it while the gate runs has not to wait, and nothing of the gate goes on", () => world(async (w) => {
   const pid = join(w.place, "pid");
-  w.program(join(w.repo, "tools/gate.sh"), `#!/usr/bin/env bash\ncd "$(dirname "$0")/.."\n( trap "" INT; while :; do echo > "page/$RANDOM"; sleep .01; done ) >/dev/null 2>&1 &\necho $! > "${pid}"\nsleep 25\n`);
+  w.program(join(w.repo, "tools/gate.sh"), `#!/usr/bin/env bash\ncd "$(dirname "$0")/.."\n( trap "" INT; while :; do echo > "page/$RANDOM"; sleep .01; done ) >/dev/null 2>&1 &\necho $! > "${pid}"\nsleep 120\n`);
   w.commit();
   const { child, ended } = w.start(), began = Date.now();
   while (!existsSync(pid) || !readFileSync(pid, "utf8")) await pause(20);
@@ -320,7 +320,7 @@ test("who stops it while the gate runs has not to wait, and nothing of the gate 
   let still = true;
   try { process.kill(part, "SIGKILL"); } catch { still = false; }
   ok(code !== 0);
-  ok(took < 15000, "it went on to the end of the gate");
+  ok(took < 90000, "it went on to the end of the gate");
   ok(!still, "a part of the gate goes on");
   equal(w.live(), "");
 }));

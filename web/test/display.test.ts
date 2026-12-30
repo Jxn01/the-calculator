@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { cpuUsage } from "node:process";
 import { test } from "node:test";
+import { cost } from "./cost.ts";
 import { CELLS, LETTERS, answerLine, answerRows, entryLine, entryRows } from "../src/display.ts";
 import { ANSWER, ENTRY, TAPE } from "../src/picture/layout.ts";
 import { LEFT, RIGHT, segments } from "../src/picture/letters.ts";
@@ -181,10 +181,8 @@ test("the tape prints everything else as well", () => {
 
 test("a million digits are as quick to show as ten", () => {
   const long = number("1", "4142135623".repeat(100_000), { more: true });
-  const start = cpuUsage();
-  for (let i = 0; i < 1000; i++) answerLine(long, false, i * 999, "en");
-  const { user, system } = cpuUsage(start);
-  assert.ok((user + system) / 1000 < 100, `${(user + system) / 1000} ms`);
+  const all = cost(() => { for (let i = 0; i < 1000; i++) answerLine(long, false, i * 999, "en"); }, 3);
+  assert.ok(all < 100, `${all} ms`);
 });
 
 test("the arrows of a number and its digits have a cell each", () => {

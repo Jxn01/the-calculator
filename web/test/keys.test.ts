@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { cpuUsage } from "node:process";
 import { test } from "node:test";
+import { cost } from "./cost.ts";
 import { Entry } from "../src/entry.ts";
 import { HOLD_MS, type Key, KEYS, OPENERS, Press, swipedLeft, typed } from "../src/keys.ts";
 import type { Locale } from "../src/reply.ts";
@@ -126,17 +126,13 @@ test("a very long paste does not slow the keys down", () => {
   const letters = "x".repeat(100_000);
   for (const before of [letters, `${letters}+`, `(${letters} `, `${letters}1`.repeat(3), "1".repeat(100_000), " ".repeat(100_000)]) {
     const entry = written(before);
-    // The best of three, in time of the processor and not of the clock, so that a busy machine does not count.
-    const times = [1, 2, 3].map(() => {
-      const start = cpuUsage();
+    const all = cost(() => {
       typed("6", true, entry);
       typed(".", true, entry);
       typed(".", false, entry);
       typed("+", false, entry);
-      const { user, system } = cpuUsage(start);
-      return (user + system) / 1000;
-    });
-    assert.ok(Math.min(...times) < 50, `${Math.min(...times)} ms after ${before.slice(-3)}`);
+    }, 3);
+    assert.ok(all < 50, `${all} ms after ${before.slice(-3)}`);
   }
 });
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { cpuUsage } from "node:process";
 import { test } from "node:test";
+import { cost } from "../test/cost.ts";
 import { type Blow, GROUND, Key, STEP, bent, rubber } from "../src/picture/dome.ts";
 import { FEEL } from "../src/picture/motion.ts";
 
@@ -157,12 +157,6 @@ test("time in many pieces or in few is the same movement", () => {
 
 test("a key costs little", () => {
   const k = made(SMALL);
-  // The best of four, in time of the processor and not of the clock, so that a busy machine does not count.
-  const each = Math.min(...[1, 2, 3, 4].map(() => {
-    const start = cpuUsage();
-    for (let i = 0; i < 50; i++) { k.press(1, 2, 54); k.lift(60); k.run(300); }
-    const { user, system } = cpuUsage(start);
-    return (user + system) / 1000 / 50;
-  }));
+  const each = cost(() => { for (let i = 0; i < 50; i++) { k.press(1, 2, 54); k.lift(60); k.run(300); } }, 4) / 50;
   assert.ok(each < 1.5, `${each} ms for a whole stroke`);
 });
