@@ -218,7 +218,7 @@ def check_first_look(case, r):
     if "huge" in r:
         if far[2] + far[3] < WRITTEN_OUT * 3.32 or (r["sign"] == "−") != (side < 0):
             raise Wrong(f"digits: a long whole number, and {size}")
-        (_, few, tens), (_, many, tens_of_far) = (lib.to_digits_exp(end, 70, 10) for end in (near, far))
+        (_, few, tens), (_, many, tens_of_far) = (lib.to_digits_exp(end, 70) for end in (near, far))
         if tens == tens_of_far:
             known = os.path.commonprefix([few, many])[:30]
             count, first = r["huge"].get("count", str(tens + 1)), r["huge"].get("first", "")

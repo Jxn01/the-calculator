@@ -1,0 +1,38 @@
+# Everything that must hold before a change is kept, on a computer that has never seen this one.
+name: gate
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BINARYEN: version_130
+  BINARYEN_SHA256: 0a18362361ad05465118cd8eeb72edaeec89de6894bc283576ef4e07aa3babcc
+jobs:
+  gate:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Two other systems to hold the answers against, and tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends pari-gp python3-gmpy2 python3-mpmath imagemagick rsync
+      - name: Compilers
+        run: |
+          npm install --global --no-fund --no-audit esbuild@0.28.2 typescript@6.0.3
+          curl -sSfL -o "$RUNNER_TEMP/binaryen.tar.gz" "https://github.com/WebAssembly/binaryen/releases/download/$BINARYEN/binaryen-$BINARYEN-x86_64-linux.tar.gz"
+          echo "$BINARYEN_SHA256  $RUNNER_TEMP/binaryen.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/binaryen.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/binaryen-$BINARYEN/bin" >> "$GITHUB_PATH"
+          rustup toolchain install
+      - name: The gate
+        run: tools/gate.sh

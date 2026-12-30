@@ -1,0 +1,2 @@
+# A script for PARI/GP, and not for Gnuplot, which has the same ending.
+*.gp linguist-detectable=false

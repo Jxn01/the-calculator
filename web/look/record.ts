@@ -25,7 +25,7 @@ async function begin(samples: number, enough: number): Promise<void> {
   timer = extension("EXT_disjoint_timer_query_webgl2") as Timer | null;
   gl.getExtension = ((name: string) => (name.includes("timer") ? null : extension(name))) as typeof gl.getExtension;
   passes = samples;
-  picture = (await open(canvas, { enough, passes, first: false }))!;
+  picture = (await open(canvas, { folder: "surfaces/", enough, passes, first: false }))!;
   opened = real() - from;
   time = 0; next = null; scene = -1;
   picture.resize(asked.width, asked.height, asked.dpr, asked.bottom);
