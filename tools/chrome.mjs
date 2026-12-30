@@ -112,8 +112,9 @@ export async function launch({ card = false, flags = [] } = {}) {
     out.write(`${JSON.stringify({ id, method, params, sessionId })}\0`);
   });
 
-  /** A tab of its own, with a window of this size: a change outside of the window would never be drawn. */
-  async function tab({ width = 1280, height = 720, dpr = 1, touch = false, languages = "en-GB,en", calm = false, before = "" } = {}) {
+  /** A tab of its own, with a window of this size: a change outside of the window would never be drawn. In it it is always the same hour, as the page has the light of the
+   *  hour and nothing that is looked at may depend on when that is. */
+  async function tab({ width = 1280, height = 720, dpr = 1, touch = false, languages = "en-GB,en", calm = false, hour = 10, before = "" } = {}) {
     const { targetId } = await send("Target.createTarget", { url: "about:blank", width, height, newWindow: true });
     const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
     let arrived = () => {};
@@ -137,7 +138,8 @@ export async function launch({ card = false, flags = [] } = {}) {
     await ask("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: calm ? "reduce" : "no-preference" }] });
     const { userAgent } = await send("Browser.getVersion");
     await ask("Emulation.setUserAgentOverride", { userAgent, acceptLanguage: languages });
-    if (before) await ask("Page.addScriptToEvaluateOnNewDocument", { source: before });
+    const clock = `Date.prototype.getHours = () => ${Math.floor(hour)}; Date.prototype.getMinutes = () => ${Math.floor(hour % 1 * 60)};`;
+    await ask("Page.addScriptToEvaluateOnNewDocument", { source: `${clock}\n${before}` });
     return {
       send: ask, run, errors,
       /** Opens a page and waits until all of its own code has run. */

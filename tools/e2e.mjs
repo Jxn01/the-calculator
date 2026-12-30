@@ -33,8 +33,6 @@ const check = (name, work) => { if (!only.length || only.some((part) => name.inc
 /** The page in a tab of its own, and hands for it. The browser says that an event has been sent before the page has dealt with it, so nothing here asks once
  *  after one: it waits until the page shows what it should, or has the page itself write down what it showed. */
 async function page({ link = "", from = url, ...options } = {}) {
-  // With a picture that is looked at it is always ten o'clock, so that the light is the same.
-  if (card) options = { before: "Date.prototype.getHours = () => 10; Date.prototype.getMinutes = () => 0;", ...options };
   const { width = 1280, height = 720 } = options, tab = await browser.tab(options), { send, run } = tab, seen = places(width, height, 0), { unit, left, top } = frame(width, height);
   await tab.open(from + (link && `#${encodeURIComponent(link)}`));
   const LOOK = `({ entry: document.querySelector("#entry").value, answer: document.querySelector("#answer").textContent, hash: decodeURIComponent(location.hash.slice(1)),
@@ -115,7 +113,7 @@ for (const [width, height, touch] of [[390, 844, true], [1280, 720], [1920, 1022
 
 check("the light is that of the hour", async () => {
   for (const [hour, left] of [[10, false], [18, true], [23, false]]) {
-    const p = await page({ before: `Date.prototype.getHours = () => ${hour}; Date.prototype.getMinutes = () => 0;` });
+    const p = await page({ hour });
     const [ground, bar, shadow] = await p.run(`[getComputedStyle(document.body).backgroundColor, document.querySelector("meta[name=theme-color]").content, getComputedStyle(document.querySelector(".case")).boxShadow]`);
     const desk = `rgb(${hourly(hour).desk.join(", ")})`;
     assert.deepEqual([ground, bar.replaceAll(",", ", ")], [desk, desk]);
@@ -1088,7 +1086,8 @@ const inside = ({ x, y, width, height }, by) => ({ x: x + by, y: y + by, width: 
 if (!card) {
   check("the points of a division sign are seen on the plain paper", async () => {
     const [divided, less] = await Promise.all(["÷", "−"].map(async (sign) => {
-      const p = await page(), part = newest(1280, 720), { x, width } = places(1280, 720, 3).tape;
+      // They are faintest while the sun goes down.
+      const p = await page({ hour: 18.7 }), part = newest(1280, 720), { x, width } = places(1280, 720, 3).tape;
       await p.put(`8888888${`${sign}1`.repeat(9)}`);
       await p.key("Enter");
       await p.rows(3);
@@ -1411,7 +1410,7 @@ check("without a card nobody waits for the picture", async () => {
 
   check("the plain face has the colours of the picture that comes", async () => {
     for (const hour of [7, 10, 18, 23]) {
-      const [p, call] = await late({ before: `Date.prototype.getHours = () => ${hour}; Date.prototype.getMinutes = () => 0;` });
+      const [p, call] = await late({ hour });
       await p.type("12*3");
       await p.key("Enter");
       await p.rows(3);

@@ -10,7 +10,7 @@ export const NEARER = 8;
 /** The paper is seen down to here: the front of the slot hides the rest. */
 const END = SLOT.y + 1.5;
 /** The plain paper in the light of the day, and what the print leaves of the light. */
-const PAPER = [226, 220, 216], PRINT = "#686775";
+const PAPER = [226, 220, 216], PRINT = "#646371";
 /** From one place of a printed letter to those it can run together with, and what lies around the corner between them. */
 const WAYS: readonly (readonly [number, ...number[]])[] = [[0], [1], [WIDTH], [WIDTH + 1, 1, WIDTH], [WIDTH - 1, -1, WIDTH]];
 type Pen = CanvasRenderingContext2D;
