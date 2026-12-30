@@ -5,12 +5,10 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { appendFileSync, cpSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { built, launch, pause, photographs, plain, rebuilt, serve, site } from "./chrome.mjs";
+import { WAIT, built, launch, pause, photographs, plain, rebuilt, serve, site } from "./chrome.mjs";
 import { outdated } from "./icons.mjs";
 import { letGo } from "./names.mjs";
 
-// Milliseconds for anything to happen. Now and then Chrome notices only after half a minute that what kept the last build has nothing to do any more, and the next one waits for that.
-const WAIT = Number(process.env.WAIT ?? 45_000);
 const card = process.argv.includes("--card"), only = process.argv.slice(2).filter((part) => part !== "--card");
 const browser = await launch({ card }), checks = [];
 process.setMaxListeners(0);  // each build that is made here sees to its own end

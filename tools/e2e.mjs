@@ -15,9 +15,8 @@ import { ANSWER, DISPLAY, ENTRY, KEYS as PLACES, SHEET, SLOT, TAPE, frame, keyRe
 import { COMMA, HELD, HOURS, ROLL, SHOTS, named } from "../web/src/shots.ts";
 import { Core } from "../web/src/wasm.ts";
 import { LEAST, signs } from "../web/look/print.ts";
-import { built, launch, pause, photographs, plain, rebuilt, serve, site } from "./chrome.mjs";
+import { WAIT, built, launch, pause, photographs, plain, rebuilt, serve, site } from "./chrome.mjs";
 
-const WAIT = Number(process.env.WAIT ?? 20_000);  // milliseconds for anything to be seen
 const ROWS = Number(process.env.ROWS ?? 4);  // of things done at random
 const card = process.argv.includes("--card"), only = process.argv.slice(2).filter((part) => part !== "--card");
 // Without a card these look at the plain face: whether a build has photographs, which cover it, depends on the computer it was made on. Further down are some that all have.

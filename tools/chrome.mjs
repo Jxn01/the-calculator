@@ -10,6 +10,9 @@ const CHROME = process.env.CHROME ?? "/opt/google/chrome/chrome";
 export const cache = process.env.CALC_CACHE;
 if (!cache || process.env.CALC_ROOT !== join(import.meta.dirname, "..")) throw new Error("source tools/env.sh of this checkout first");
 export const site = process.env.SITE ?? process.env.CALC_SITE;
+/** Milliseconds that anything may take to happen. It is far more than anything needs, as other programs may have the processor, and only what fails takes that long. Now and then
+ *  Chrome alone notices after half a minute that what kept the last build has nothing to do any more. */
+export const WAIT = Number(process.env.WAIT ?? 120_000);
 export const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 const KINDS = {
