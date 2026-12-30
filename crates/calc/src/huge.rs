@@ -745,6 +745,13 @@ fn gather(
     Ok((fraction(left(top, factor.num()), left(bottom, factor.den()), fuel)?.into(), powers))
 }
 
+/// Puts as many as have had their turn behind the others.
+fn turned(powers: &mut Vec<Power>, turn: usize) {
+    let mut waiting = powers.split_off(turn);
+    waiting.append(powers);
+    *powers = waiting;
+}
+
 /// Nobody finds the primes of a long number in hand, or of 10007 · 10009. If it is a multiple of another one, both are written as powers of that
 /// one. A factorial beside long numbers is taken in hand for this, if it is no longer than three times all of them: a part of it is in the powers
 /// of short primes. So is one that is about as long as all the rest, if the quotient may have as many as `most` binary digits.
@@ -752,25 +759,23 @@ fn divide_numbers(mut powers: Vec<Power>, most: u64, fuel: &mut Fuel) -> Result<
     let long = |power: &Power| if let Base::Number(base) = &power.base { base.bits() } else { 0 };
     let length: u64 = powers.iter().map(long).sum();
     let written = written_length(&powers, fuel)?.unwrap_or(0);
-    let mut unchanged = 0;
-    while unchanged < powers.len() {
-        let power = powers.remove(0);
-        let less = match &power.base {
-            Base::Number(base) if !is_surely_prime(base) => {
-                let whole = Rc::new(copy(base, fuel)?.into());
-                let (less, others) = gather(Rc::clone(&whole), &power.exponent, powers, fuel)?;
-                powers = others;
-                Some(less).filter(|less| !Rc::ptr_eq(less, &whole))
-            }
+    // Each has its turn until none of them changes any more. One that stays as it is also stays where it is: for a long product, moving all the
+    // others up every time would be most of the work.
+    let (mut turn, mut unchanged) = (0, 0);
+    while unchanged < powers.len()
+        && let Some(power) = powers.get(turn)
+    {
+        let whole = match &power.base {
+            Base::Number(base) if !is_surely_prime(base) => Some(copy(base, fuel)?),
             Base::Factorial(n) => match n.in_hand() {
                 Some(n) => {
                     // With an exponent too long for this there is no length, and nothing speaks against trying.
-                    let own = written_length(slice::from_ref(&power), fuel)?.unwrap_or(0);
-                    let is_balanced =
-                        most > 0 && written.saturating_sub(own).abs_diff(own) <= most + 2 * powers.len() as u64;
+                    let own = written_length(slice::from_ref(power), fuel)?.unwrap_or(0);
+                    let others = powers.len() as u64 - 1;
+                    let is_balanced = most > 0 && written.saturating_sub(own).abs_diff(own) <= most + 2 * others;
                     let bits = Int::bits_of_factorial(n);
                     if length > LONGEST_RATIO && bits <= 3 * length || is_balanced && bits <= LONGEST_FACTORIAL {
-                        Some(Rc::new(Int::factorial(n, fuel)?.into()))
+                        Some(Int::factorial(n, fuel)?)
                     } else {
                         None
                     }
@@ -779,14 +784,27 @@ fn divide_numbers(mut powers: Vec<Power>, most: u64, fuel: &mut Fuel) -> Result<
             },
             _ => None,
         };
-        if let Some(less) = less {
-            powers = joined(&powers, &powers_of(&less, &power.exponent, fuel)?, &mut Seen::new(), fuel)?;
-            unchanged = 0;
-        } else {
-            powers.push(power);
+        let Some(whole) = whole else {
+            turn += 1;
             unchanged += 1;
+            continue;
+        };
+        turned(&mut powers, mem::take(&mut turn));
+        let power = powers.remove(0);
+        let whole = Rc::new(whole.into());
+        let mut less = Rc::clone(&whole);
+        if let Base::Number(_) = power.base {
+            (less, powers) = gather(less, &power.exponent, powers, fuel)?;
+            if Rc::ptr_eq(&less, &whole) {
+                powers.push(power);
+                unchanged += 1;
+                continue;
+            }
         }
+        powers = joined(&powers, &powers_of(&less, &power.exponent, fuel)?, &mut Seen::new(), fuel)?;
+        unchanged = 0;
     }
+    turned(&mut powers, turn);
     Ok(powers)
 }
 

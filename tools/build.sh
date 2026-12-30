@@ -8,7 +8,8 @@ out="${CALC_SITE:?}"
 rm -rf -- "${out:?}"
 mkdir -p "$out"
 cargo build --quiet --release --target wasm32-unknown-unknown -p wasm
-wasm-opt -O4 --enable-simd --enable-bulk-memory --enable-sign-ext --enable-nontrapping-float-to-int \
+# What the compilers note in it about themselves no browser reads.
+wasm-opt -O4 --strip-producers --strip-target-features --enable-simd --enable-bulk-memory --enable-sign-ext --enable-nontrapping-float-to-int \
     -o "$out/calc.wasm" "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/wasm.wasm"
 echo "engine: $(stat -c %s "$out/calc.wasm") bytes, $(gzip -9 -c "$out/calc.wasm" | wc -c) compressed"
 

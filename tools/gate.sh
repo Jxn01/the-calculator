@@ -18,6 +18,7 @@ PRINTER_LIMIT=98304   # and the printer
 log="$(mktemp -d)"; trap 'rm -rf -- "${log:?}"' EXIT
 names=()
 
+# Node's tests are always started with the reporter that names what failed at the end, as only the end of a failed step is shown.
 step() {  # name command...: starts it and goes on
     local name="$1"; shift
     names+=("$name")
@@ -37,7 +38,7 @@ engine_size() {
 
 tests_in() {  # folder: node calls it a success when it finds no test at all
     local files=("$1"/*.test.ts)
-    [ -f "${files[0]}" ] && node --test --test-reporter=spec "${files[@]}"  # names what failed at the end
+    [ -f "${files[0]}" ] && node --test --test-reporter=spec "${files[@]}"
 }
 
 page_size() {
@@ -116,15 +117,15 @@ step "surfaces size" surfaces_size
 step "later size"   later_size
 step "sound size"   sound_size
 step "referee"      python3 tools/oracle.py --self-test
-step "own folder"   node --test tools/build.test.mjs
-step "names"        node --test tools/names.test.mjs
-step "stills"       node --test tools/stills.test.mjs
-step "deploy"       timeout 900 node --test tools/deploy.test.mjs
+step "own folder"   node --test --test-reporter=spec tools/build.test.mjs
+step "names"        node --test --test-reporter=spec tools/names.test.mjs
+step "stills"       node --test --test-reporter=spec tools/stills.test.mjs
+step "deploy"       timeout 900 node --test --test-reporter=spec tools/deploy.test.mjs
 step "build"        tools/build.sh
 wait
 # These try and weigh what the build made.
 engine=$(node tools/names.mjs --built "$CALC_SITE" calc.wasm)
-step "engine"       env ENGINE="$engine" node --test 'crates/wasm/tests/*.test.mjs'
+step "engine"       env ENGINE="$engine" node --test --test-reporter=spec 'crates/wasm/tests/*.test.mjs'
 # Two other systems say what the answers are. The same entries every time, and no clock: the verdict must not depend
 # on the day or on what else is running. New entries every time: `tools/oracle.py`, by hand.
 step "answers once wrong" python3 tools/oracle.py --no-clock --list found --jobs 2

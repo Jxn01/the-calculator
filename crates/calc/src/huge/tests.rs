@@ -458,6 +458,20 @@ fn a_factorial_is_divided_by_a_long_number() {
     }
 }
 
+/// What is divided first depends on the order, so a product in which nothing can be divided keeps it. The number is no prime and is tried, the
+/// factorials are not.
+#[test]
+fn a_product_that_cannot_be_divided_keeps_its_order() {
+    let all = powers(&[(10_007 * 10_009, 1), (7, 2), (10_037 * 10_039, 3)], &[(1_000_000_000, 4), (2_000_000_000, 5)]);
+    for first in 0..all.len() {
+        let mut product = all.clone();
+        product.rotate_left(first);
+        let order = |powers: &[Power]| powers.iter().map(|power| power.exponent.in_hand()).collect::<Vec<_>>();
+        let left = divide_numbers(product.clone(), 0, &mut Fuel::unlimited()).unwrap();
+        assert_eq!(order(&left), order(&product), "from {first}");
+    }
+}
+
 /// A term is written out beside a fraction that is as long, on the same side of the line. The factor counts for the other side.
 #[test]
 fn a_term_is_written_out_only_beside_a_fraction_of_its_size() {
