@@ -1637,14 +1637,17 @@ class ARefusalNeedsAReason(unittest.TestCase):
         self.assertEqual([(f["name"], f["what"][:24]) for f in referee.failures], [("giant", "refused: 'over' after 0.")])
 
     def test_an_over_is_asked_again(self):
-        """A calculator that knows small sums and gives up on 7 with any budget, on 6 with a small one, and on 5 with a small one though it is quick."""
+        """A calculator that knows small sums and gives up on 7 with any budget, on 6 with a small one, and on 5 with a small one though it is quick.
+
+        For 6 it works for a time and not at a task, which would take a slow or busy machine so long that it is late.
+        """
         fake = (
-            "import json, sys\nfor n in sys.stdin:\n n, small = n.strip(), len(sys.argv) > 3\n said = {'entry': n, 'link': n, 'kind': 'number',"
-            " 'sign': '', 'int': n[0], 'frac': '', 'more': False}\n [hash(n * 9) for _ in range(9**7)] if n[0] == '6' else 0\n over = n[0] == '7' or n[0] in '65' and small\n"
+            "import json, sys, time\nfor n in sys.stdin:\n n, small, start = n.strip(), len(sys.argv) > 3, time.process_time()\n said = {'entry': n, 'link': n, 'kind': 'number',"
+            " 'sign': '', 'int': n[0], 'frac': '', 'more': False}\n while n[0] == '6' and time.process_time() < start + 1.5: pass\n over = n[0] == '7' or n[0] in '65' and small\n"
             " print(json.dumps({'entry': n, 'link': n, 'kind': 'over'} if over else said), flush=True)"
         )
         tool = Trouble.whole_tool(self)
-        referee = tool.Referee(Engine([sys.executable, "-c", fake], 10**9), 0)
+        referee = tool.Referee(Engine([sys.executable, "-c", fake], 3 * 10**9), 0)
         self.addCleanup(lambda: referee.pari.close())
         long = " + sin(0)" * 30  # no small sum any more
         cases = [Case(f"line {n}", "listed", read_plain(n + long), n + long, "en", 5) for n in "4567"]

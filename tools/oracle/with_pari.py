@@ -86,6 +86,8 @@ class Pari:
         if self.gp:
             self.gp.kill()
             self.gp.wait()
+            self.gp.stdin.close()
+            self.gp.stdout.close()
             self.gp = None
 
     def line(self, deadline):
