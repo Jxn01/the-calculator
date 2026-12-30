@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Calculator",
+  "name_localized": { "hu": "Számológép" },
+  "short_name": "Calculator",
+  "short_name_localized": { "hu": "Számológép" },
+  "description": "A calculator. It adds, subtracts, multiplies and divides.",
+  "description_localized": { "hu": "Számológép. Összead, kivon, szoroz és oszt." },
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ad7d55",
+  "theme_color": "#ad7d55",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,42 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+limbs = { path = "crates/limbs" }
+num = { path = "crates/num" }
+lang = { path = "crates/lang" }
+calc = { path = "crates/calc" }
+
+[workspace.lints.rust]
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# Tests multiply large numbers; unoptimised they would take minutes.
+[profile.dev]
+opt-level = 2
+
+# The tests once more without what only they have: a check in between may work out digits that the engine on the page goes without.
+[profile.shipped]
+inherits = "dev"
+debug-assertions = false
+overflow-checks = false
+
+# The page loads the engine first, so it is built to be small. Everyday entries take far less than a frame all the same.
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+
+# Here a long calculation spends nearly all its time. For 3 KB more its loops are two to six times as fast.
+[profile.release.package.limbs]
+opt-level = 3

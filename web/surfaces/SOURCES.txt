@@ -1,0 +1,7 @@
+These pictures are made of scans that their makers gave to everybody (CC0 1.0, public domain):
+
+desk-color.avif, desk-fine.avif   "Coated Pine", https://polyhaven.com/a/coated_pine
+case-color.avif, case-fine.avif   "Blue Metal Plate", https://polyhaven.com/a/blue_metal_plate
+
+tools/surfaces/bake.sh makes them. From the plate come only its scuffs and stains. In the pictures called color are the colours; in those called fine
+are the slope to the right, the slope upwards, and how rough the surface is, or how milky where it is glass.

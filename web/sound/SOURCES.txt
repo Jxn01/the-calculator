@@ -1,0 +1,6 @@
+All of these sounds are cut out of a recording that its maker gave to everybody (CC0 1.0, public domain):
+
+keys-b.mp3    "TI 5045II Electric Calculator" by RdmnPrd, https://freesound.org/s/841322/
+printer.mp3   the same recording
+
+tools/sounds.py cuts them. The comment in each file says where in it everything is.

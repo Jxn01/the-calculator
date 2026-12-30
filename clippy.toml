@@ -1,0 +1,4 @@
+disallowed-methods = [
+    { path = "std::time::Instant::now", reason = "other programs may be running: tests take `worked()` from tools/clock.rs" },
+    { path = "std::time::SystemTime::now", reason = "other programs may be running: tests take `worked()` from tools/clock.rs" },
+]

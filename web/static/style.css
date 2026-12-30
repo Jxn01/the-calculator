@@ -1,0 +1,69 @@
+/* The plain calculator: everything lies on a sheet of 330 × 588 units, where the picture has it. --u is one of them. */
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#ad7d55;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+main{position:fixed;inset:0;overflow:hidden;container-type:size;font:400 16px/1 "Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif}
+.sheet{
+  --u:min(100cqw/354,75cqh/588);--low:13.5cqh;--x:calc(var(--u)*var(--sx,20));--y:calc(var(--u)*(var(--sy,24) - 3));
+  position:absolute;width:calc(var(--u)*330);height:calc(var(--u)*588);left:calc(50cqw - var(--u)*165);bottom:max(var(--low),env(safe-area-inset-bottom) + 8px);
+  transform:rotate(-.0074rad)}
+@media (height<500px){.sheet{--u:min(100cqw/354,90cqh/588);--low:6cqh}}
+@media (aspect-ratio<1){.sheet{--u:min(100cqw/354,80cqh/588);--low:3.5cqh}}
+.sheet>*{position:absolute;box-sizing:border-box}
+.above,canvas,.still{pointer-events:none}
+#ink,#shade,.still *{position:absolute}
+
+/* Its lower half is seen below the upper one. The rounded edge that is turned away from the light is dark. */
+.case,#sheet::after{inset:calc(var(--u)*1.3) calc(var(--u)*-5.6) calc(var(--u)*-10.9);border-radius:calc(var(--u)*28)}
+.case{--s:var(--shade,#412f1c);background:linear-gradient(172deg,#e6ddc9,#dfd4bb);
+  box-shadow:inset clamp(var(--u)*-7,var(--x)*-.5,var(--u)*7) clamp(var(--u)*-12,var(--y)*-.8,var(--u)*4) calc(var(--u)*3) #472600b0,inset 0 0 calc(var(--u)*3) calc(var(--u)*5) #feb8,
+    /* One shadow as deep as the body is tall: many of one colour, close enough to be one. The top throws it, which is smaller than the foot. */
+    calc(var(--x)*.12) calc(var(--y)*.12) calc(var(--u)*3) calc(var(--u)*-5) var(--s),calc(var(--x)*.25) calc(var(--y)*.25) calc(var(--u)*3) calc(var(--u)*-5) var(--s),calc(var(--x)*.4) calc(var(--y)*.4) calc(var(--u)*3) calc(var(--u)*-5) var(--s),
+    calc(var(--x)*.55) calc(var(--y)*.55) calc(var(--u)*3) calc(var(--u)*-5) var(--s),calc(var(--x)*.7) calc(var(--y)*.7) calc(var(--u)*3.5) calc(var(--u)*-5) var(--s),
+    calc(var(--x)*.85) calc(var(--y)*.85) calc(var(--u)*3.5) calc(var(--u)*-5) var(--s),var(--x) var(--y) calc(var(--u)*3.5) calc(var(--u)*-5) var(--s)}
+/* The crack of the lid over the roll. */
+.case::after{content:"";position:absolute;inset:calc(var(--u)*26.4) 0 auto;height:calc(var(--u)*1.6);background:linear-gradient(#0000,#0008,#0000)}
+/* The light of the hour, over everything that belongs to the body. */
+#sheet::after{content:"";position:absolute;background:var(--light,#fff);mix-blend-mode:multiply;pointer-events:none}
+.slot{left:calc(var(--u)*20);top:calc(var(--u)*13.5);width:calc(var(--u)*290);height:calc(var(--u)*6.5);border-radius:calc(var(--u)*3);
+  background:linear-gradient(90deg,#15120f 3.8%,#0000 0 96.2%,#15120f 0),linear-gradient(#6b5230,#17110c);box-shadow:0 calc(var(--u)*.6) 0 #fff8}
+.roll{left:0;bottom:calc(100% - var(--u)*15);width:100%;height:100cqh;overflow:hidden}
+#paper{position:absolute;left:0;bottom:0}
+#shade{mix-blend-mode:darken}
+.name{left:calc(var(--u)*20);top:calc(var(--u)*38);width:calc(var(--u)*60);height:calc(var(--u)*30);color:#7b7774}
+svg{position:absolute;fill:none;stroke:currentColor}
+#cells{left:calc(var(--u)*191.1);top:calc(var(--u)*37.4);width:calc(var(--u)*118.5);height:calc(var(--u)*30);border-radius:calc(var(--u)*2.5);
+  background:linear-gradient(90deg,#403a3e,#393133);box-shadow:0 calc(var(--u)*.7) 0 #fff9}
+.glass{left:calc(var(--u)*20);top:calc(var(--u)*86);width:calc(var(--u)*290);height:calc(var(--u)*114);border-radius:calc(var(--u)*7);border:solid #242425;border-width:calc(var(--u)*13.2) calc(var(--u)*11.4) calc(var(--u)*8.8) calc(var(--u)*10.6);
+  background:#9fa891;box-shadow:inset 0 calc(var(--u)*.6) calc(var(--u)*1) #0004,0 calc(var(--u)*.8) 0 #fff8}
+#entry,#answer{left:calc(var(--u)*31);width:calc(var(--u)*268);margin:0;padding:0;border:0;border-radius:0;background:none;color:transparent;outline:0}
+#entry{top:calc(var(--u)*97);height:calc(var(--u)*36);font-size:max(16px,calc(var(--u)*14));text-align:right;caret-color:transparent;-webkit-user-select:text;user-select:text;touch-action:none;cursor:text}
+#entry::selection{background:none}
+#answer{top:calc(var(--u)*133);height:calc(var(--u)*56);touch-action:none;cursor:pointer;font-size:1px;overflow:hidden}
+#old{left:calc(var(--u)*36);width:calc(var(--u)*258);top:calc(var(--u)*102);height:calc(var(--u)*82);margin:0;display:flex;align-items:center;justify-content:flex-end;text-align:right;font-size:calc(var(--u)*21);line-height:1.35;color:#1c2422}
+
+#keys{left:calc(var(--u)*20.3);top:calc(var(--u)*222.3);display:grid;grid-template-columns:repeat(5,calc(var(--u)*49.4));grid-auto-rows:calc(var(--u)*77.65);gap:calc(var(--u)*11.6) calc(var(--u)*10.6)}
+.key{--foot:#312d2b;--top:#322d2a;--low:#36312e;position:relative;margin:0;padding:0;border:0;outline:0;background:none;font:inherit;color:#e8e5df;cursor:pointer;touch-action:none}
+/* The key as it is seen from above the middle of the calculator. No two lie alike in their openings: --a and --b say how
+   far from the middle of its place the top of each is seen, and --t how it is turned. The build works them out from the picture's own numbers. */
+.key::before{content:"";position:absolute;inset:calc(var(--u)*-1);translate:calc(var(--u)*-.5) calc(var(--u)*-.8);border-radius:calc(var(--u)*8.5);
+  background:linear-gradient(#0000 70%,#0004),linear-gradient(90deg,#fff1,#0000 30% 70%,#0005),var(--foot);
+  box-shadow:0 0 0 calc(var(--u)*1.1) #15120f,calc(var(--x)*.09 + var(--u)*.6) calc(var(--y)*.09 + var(--u)*1.2) calc(var(--u)*1.6) calc(var(--u)*.8) #32343ccc}
+.key span{position:absolute;inset:calc(var(--u)*4.9) calc(var(--u)*3.7);translate:calc(var(--u)*var(--a)) calc(var(--u)*var(--b));rotate:var(--t);border-radius:calc(var(--u)*7);
+  background:linear-gradient(rgb(255 250 240/var(--g,.06)) 0 0),linear-gradient(var(--top),var(--low));box-shadow:inset calc(var(--u)*.7) calc(var(--u)*.5) calc(var(--u)*.6) #fff2,0 calc(var(--u)*1) calc(var(--u)*1.5) var(--top);
+  transition:transform .08s}
+.key svg{left:50%;top:50%;width:calc(var(--u)*40);height:calc(var(--u)*40);translate:-50% -50%}
+[lang=en] .tail{display:none}
+.sign{--foot:#66635d;--top:#7e7971;--low:#7b766e}
+.clear{--foot:#a83c2a;--top:#cf4a36;--low:#d04b39}
+/* The light on the matt keys. The lamp stands behind the left shoulder: the nearest keys have the most of it. */
+.lamp .key:nth-child(4),.lamp .key:nth-child(n+6):nth-child(-n+8){--g:.1}
+.lamp .key:nth-child(-n+3){--g:.17}
+.tall{grid-row:span 2}
+.wide{grid-column:span 2}
+.key.down span{transform:translateY(calc(var(--u)*3)) scale(.97);transition-duration:.06s;filter:brightness(.95)}
+/* A solar calculator whose cells are covered runs for a moment longer. */
+.covered #ink{opacity:0;transition:opacity .7s .12s}
+#picture,.still{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.seen{opacity:1!important;transition:opacity .25s}
+.over #sheet,.over .roll,.over #shade,.over #ink{opacity:0}
+#ring{position:absolute;box-sizing:border-box;border-radius:calc(var(--u)*8);outline:max(2px,calc(var(--u)*1.6)) solid #1d2a5c;outline-offset:calc(var(--u)*2.5);box-shadow:0 0 0 calc(var(--u)*2.5) #fffc}
+@media (prefers-reduced-motion:reduce){.key span,.seen{transition:none}}

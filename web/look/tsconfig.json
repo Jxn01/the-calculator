@@ -1,0 +1,1 @@
+{ "extends": "../tsconfig.json", "include": ["*.ts", "../src/picture", "../src/sound", "../test/node.d.ts"] }

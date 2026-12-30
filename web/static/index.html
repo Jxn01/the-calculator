@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Calculator</title>
+<meta name="description" content="A calculator. It adds, subtracts, multiplies and divides.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ad7d55">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="calc.wasm" as="fetch" type="application/wasm">
+<script src="old.js" defer></script>
+<script type="module" src="main.js" blocking="render"></script>
+<main>
+<div id="sheet" class="sheet">
+<div class="case"></div>
+<div class="slot"></div>
+<div class="name" aria-hidden="true">JXN-011</div>
+<div id="cells"></div>
+<div class="glass"></div>
+<input id="entry" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+<button id="answer" type="button"></button>
+<div id="keys">
+<button type="button" class="key"><span>7</span></button>
+<button type="button" class="key"><span>8</span></button>
+<button type="button" class="key"><span>9</span></button>
+<button type="button" class="key sign"><span>÷</span></button>
+<button type="button" class="key clear"><span>C</span></button>
+<button type="button" class="key"><span>4</span></button>
+<button type="button" class="key"><span>5</span></button>
+<button type="button" class="key"><span>6</span></button>
+<button type="button" class="key sign"><span>×</span></button>
+<button type="button" class="key sign"><span>−</span></button>
+<button type="button" class="key"><span>1</span></button>
+<button type="button" class="key"><span>2</span></button>
+<button type="button" class="key"><span>3</span></button>
+<button type="button" class="key sign tall"><span>+</span></button>
+<button type="button" class="key sign tall"><span>=</span></button>
+<button type="button" class="key wide"><span>0</span></button>
+<button type="button" class="key point"><span>.</span></button>
+</div>
+</div>
+<canvas id="shade" aria-hidden="true"></canvas>
+<div class="sheet above"><div class="roll"><canvas id="paper" aria-hidden="true"></canvas></div></div>
+<canvas id="ink" aria-hidden="true"></canvas>
+<canvas id="picture" aria-hidden="true"></canvas>
+<div class="sheet above"><div id="ring" hidden></div></div>
+</main>
+</html>
